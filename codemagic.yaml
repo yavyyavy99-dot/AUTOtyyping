@@ -1,41 +1,17 @@
 workflows:
-
   ios-unsigned-ipa:
-
     name: System.Run
-
     max_build_duration: 60
-
     instance_type: mac_mini_m2
-
     environment:
-
       xcode: latest
-
     scripts:
-
       
-name: Build and package System.Run
-
-        script: |
-
-          set -e
-
-          brew install xcodegen
-
-          xcodegen generate --spec project.yml
-
-          xcodebuild -project SystemRun.xcodeproj -scheme SystemRun -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-
-          mkdir -p build/unsigned/Payload
-
-          cp -R build/Build/Products/Release-iphoneos/SystemRun.app build/unsigned/Payload/
-
-          cd build/unsigned
-
-          zip -r SystemRun.ipa Payload
-
-    artifacts:
-
-      
+name: Generate project
+      script: "brew install xcodegen && xcodegen generate --spec project.yml"
+name: Build application
+    script: "xcodebuild -project SystemRun.xcodeproj -scheme SystemRun -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build"
+name: Create IPA
+  script: "mkdir -p build/unsigned/Payload && cp -R build/Build/Products/Release-iphoneos/SystemRun.app build/unsigned/Payload/ && cd build/unsigned && zip -r SystemRun.ipa Payload"
+artifacts:
 build/unsigned/SystemRun.ipa
